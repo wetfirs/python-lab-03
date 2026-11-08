@@ -4,6 +4,7 @@ from .storage import load_catalog, save_catalog
 
 
 def main():
+    '''Демонстрация основных возможностей каталога книг'''
     catalog = Catalog()
     book1 = Book("001", "1984", "Антиутопия", 1949, "Дж. Оруэлл", 328)
     book2 = Book("002", "Театр", "Роман", 1937, "С. Моэм", 320)
