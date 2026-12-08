@@ -3,6 +3,7 @@ from dataclasses import asdict
 
 from .book import Book
 from .catalog import Catalog
+from .constants import FORMAT_VERSION
 from .errors import (
     CorruptedFileError,
     DuplicateIdError,
@@ -18,7 +19,7 @@ def save_catalog(catalog, path):
         book_dict = asdict(book)
         catalog_s.append(book_dict)
     data = {
-        "format_version": 1,
+        "format_version": FORMAT_VERSION,
         "books": catalog_s
     }
     with open(path, "w", encoding="utf-8") as file:
@@ -33,7 +34,7 @@ def load_catalog(catalog, path):
             raise CorruptedFileError("некорректный файл")
         if type(data["format_version"]) is not int:
             raise CorruptedFileError("версия формата должна быть целым числом")
-        if data["format_version"] != 1:
+        if data["format_version"] != FORMAT_VERSION:
             raise UnsupportedVersionFormatError("неподдерживаемый формат версии")
         if not isinstance(data["books"], list):
             raise CorruptedFileError("некорректный файл")

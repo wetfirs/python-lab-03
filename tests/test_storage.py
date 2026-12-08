@@ -4,6 +4,7 @@ import pytest
 
 from library_catalog.book import Book
 from library_catalog.catalog import Catalog
+from library_catalog.constants import FORMAT_VERSION
 from library_catalog.errors import CorruptedFileError, UnsupportedVersionFormatError
 from library_catalog.storage import load_catalog, save_catalog
 
@@ -25,7 +26,7 @@ def test_save_catalog(tmp_path):
         "author": "С. Моэм",
         "pages": 320
     }
-    assert catalog_dict["format_version"] == 1
+    assert catalog_dict["format_version"] == FORMAT_VERSION
     assert len(catalog_dict["books"]) == 2
     assert catalog_dict["books"][0] == book1_dict
 
@@ -33,7 +34,7 @@ def test_save_catalog(tmp_path):
 def test_load_catalog(tmp_path):
     path = tmp_path / "books.json"
     catalog_dict = {
-        "format_version": 1,
+        "format_version": FORMAT_VERSION,
         "books": [
             {
                 "book_id": "001",
@@ -66,7 +67,10 @@ def test_round_trip(tmp_path):
 
 def test_invalid_json(tmp_path):
     path = tmp_path / "broken.json"
-    path.write_text('{"format_version": 1, "books": [', encoding="utf-8")
+    path.write_text(
+        '{"format_version": ' + str(FORMAT_VERSION) + ', "books": [',
+        encoding="utf-8"
+    ) 
     catalog = Catalog()
     with pytest.raises(CorruptedFileError):
         load_catalog(catalog, path)
@@ -76,7 +80,7 @@ def test_invalid_json(tmp_path):
 def test_unsupported_version(tmp_path):
     path = tmp_path / "books.json"
     catalog_dict = {
-            "format_version": 2,
+            "format_version": FORMAT_VERSION + 1,
             "books": []
         }
     with open(path, "w", encoding="utf-8") as file:
@@ -90,11 +94,11 @@ def test_unsupported_version(tmp_path):
 @pytest.mark.parametrize("data", [
     [],
     {"books": []},
-    {"format_version": 1},
+    {"format_version": FORMAT_VERSION},
     {"format_version": "1", "books": []},
-    {"format_version": 1, "books": {}},
-    {"format_version": 1, "books": [123]},
-    {"format_version": 1, "books": [{"book_id": "001"}]}
+    {"format_version": FORMAT_VERSION, "books": {}},
+    {"format_version": FORMAT_VERSION, "books": [123]},
+    {"format_version": FORMAT_VERSION, "books": [{"book_id": "001"}]}
 ])
 def test_invalid_file_structure(tmp_path, data):
     path = tmp_path / "books.json"
@@ -111,7 +115,7 @@ def test_atomic_load(tmp_path):
     catalog.add(Book("001", "Театр", "Роман", 1937, "С. Моэм", 320))
     path = tmp_path / "books.json"
     data = {
-        "format_version": 1,
+        "format_version": FORMAT_VERSION,
         "books": [
             {
                 "book_id": "002",
@@ -145,7 +149,7 @@ def test_id_duplicate_json(tmp_path):
     path = tmp_path / "books.json"
     catalog = Catalog()
     data = {
-        "format_version": 1,
+        "format_version": FORMAT_VERSION,
         "books": [
             {
                 "book_id": "001",
